@@ -1,0 +1,57 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: test-task
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - merge:
+        mergeKeys:
+          - values.app
+          - values.group
+        generators:
+          - git:
+              repoURL: "git@github.com:akokshar/test-task-gitops.git"
+              revision: "main"
+              directories:
+                - path: "apps/us-east-1/lab-test/*/*"
+              values:
+                repoURL: "git@github.com:akokshar/test-task-gitops.git"
+                appsRoot: "apps/us-east-1/lab-test"
+                app: "{{ index .path.segments 4 }}"
+                group: "{{ index .path.segments 3 }}"
+
+  template:
+    metadata:
+      name: "{{ .values.app }}-{{ .values.group }}"
+      namespace: argocd
+      labels:
+        type: "{{ .values.group }}"
+      annotations:
+        # debug: "{{ . | toJson }}"
+    spec:
+      project: "default"
+
+      destination:
+        name: "in-cluster"
+        namespace: "argocd"
+
+      sources:
+        - repoURL: "{{ .values.repoURL }}"
+          targetRevision: main
+          path: "{{ .values.appsRoot }}/{{ .values.group }}/{{ .values.app }}"
+
+      syncPolicy:
+        automated:
+          #temporary set to false
+          prune: false
+          selfHeal: false
+        syncOptions:
+          - CreateNamespace=true
+          - Validate=true
+          - ApplyOutOfSyncOnly=true
+          - PruneLast=true
