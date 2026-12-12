@@ -37,7 +37,7 @@ spec:
 
   template:
     metadata:
-      name: "{{ .values.app }}-{{ .values.group }}"
+      name: "{{ .values.group }}-{{ .values.app }}"
       namespace: argocd
       labels:
         type: "{{ .values.group }}"
@@ -57,7 +57,6 @@ spec:
 
       syncPolicy:
         automated:
-          #temporary set to false
           prune: false
           selfHeal: false
         syncOptions:
@@ -65,3 +64,10 @@ spec:
           - Validate=true
           - ApplyOutOfSyncOnly=true
           - PruneLast=true
+
+  templatePatch: |
+    {{- if .values.helm }}
+    spec:
+      sources:
+
+    {{- end }}

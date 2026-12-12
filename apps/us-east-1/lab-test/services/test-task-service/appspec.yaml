@@ -1,2 +1,4 @@
 helm:
-  URL: "http://test.url"
+  repoURL: "http://test.url"
+  chart: "test"
+  targetRevision: "main"
