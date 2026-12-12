@@ -29,7 +29,6 @@ spec:
           - git:
               repoURL: "git@github.com:akokshar/test-task-gitops.git"
               revision: "main"
-              pathParamPrefix: app
               files:
                 - path: "apps/us-east-1/lab-test/*/*/appspec.yaml"
               values:
