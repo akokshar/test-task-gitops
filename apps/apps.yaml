@@ -66,9 +66,17 @@ spec:
     {{- if hasKey . "helm" }}
     spec:
       sources:
+        - repoURL: "git@github.com:akokshar/test-task-gitops.git"
+          targetRevision: main
+          ref: values
+
         - repoURL: {{ .helm.repoURL | quote }}
           chart: {{ .helm.chart | quote }}
-          targetRevision: {{ .helm.targetRevision | quote }}
+          targetRevision: {{ get .helm "targetRevision" | default "main" | quote }}
+          helm:
+            ignoreMissingValueFiles: true
+            valueFiles:
+              - "$values/{{ .path.path }}/values.yaml"
     {{- else }}
     {}
     {{- end }}
