@@ -1,4 +1,3 @@
 helm:
-  repoURL: "http://test.url"
-  chart: "test"
-  targetRevision: "main"
+  repoURL: git@github.com:akokshar/test-task-gitops.git
+  path: "charts/test-task-service"

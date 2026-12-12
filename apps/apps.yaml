@@ -45,7 +45,7 @@ spec:
 
       destination:
         name: "in-cluster"
-        namespace: "argocd"
+        namespace: '{{ get . "namespace" | default .values.app }}'
 
       sources:
         - repoURL: "git@github.com:akokshar/test-task-gitops.git"
@@ -71,8 +71,13 @@ spec:
           ref: values
 
         - repoURL: {{ .helm.repoURL | quote }}
+          {{- if hasKey .helm "path" }}
+          path: {{ .helm.path | quote }}
+          targetRevision: main
+          {{- else }}
           chart: {{ .helm.chart | quote }}
-          targetRevision: {{ get .helm "targetRevision" | default "main" | quote }}
+          targetRevision: {{ .helm.targetRevision | quote }}
+          {{- end }}
           helm:
             ignoreMissingValueFiles: true
             valueFiles:
