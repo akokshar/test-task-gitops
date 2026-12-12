@@ -12,8 +12,7 @@ spec:
   generators:
     - merge:
         mergeKeys:
-          - values.app
-          - values.group
+          - path.path
         generators:
           - git:
               repoURL: "git@github.com:akokshar/test-task-gitops.git"
