@@ -1,0 +1,4 @@
+helm:
+  repoURL: "http://test.url"
+  chart: "test2"
+  targetRevision: "main"
