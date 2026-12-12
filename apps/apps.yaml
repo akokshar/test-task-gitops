@@ -12,8 +12,7 @@ spec:
   generators:
     - merge:
         mergeKeys:
-          - app
-          - group
+          - path.path
         generators:
           - git:
               repoURL: "git@github.com:akokshar/test-task-gitops.git"
@@ -23,17 +22,17 @@ spec:
               values:
                 repoURL: "git@github.com:akokshar/test-task-gitops.git"
                 appsRoot: "apps/us-east-1/lab-test"
-                app: "{{ index .path.segments 4 }}"
-                group: "{{ index .path.segments 3 }}"
+                # app: "{{ index .path.segments 4 }}"
+                # group: "{{ index .path.segments 3 }}"
 
           - git:
               repoURL: "git@github.com:akokshar/test-task-gitops.git"
               revision: "main"
               files:
                 - path: "apps/us-east-1/lab-test/*/*/appspec.yaml"
-              values:
-                app: "{{ index .path.segments 4 }}"
-                group: "{{ index .path.segments 3 }}"
+              # values:
+              #   app: "{{ index .path.segments 4 }}"
+              #   group: "{{ index .path.segments 3 }}"
 
   template:
     metadata:
@@ -66,8 +65,12 @@ spec:
           - PruneLast=true
 
   templatePatch: |
-    {{- if .values.helm }}
+    {{- if hasKey . "helm" }}
     spec:
       sources:
-
+        - repoURL: {{ .helm.repoURL | quote }}
+          chart: {{ .helm.chart | quote }}
+          targetRevision: {{ .helm.targetRevision | quote }}
+    {{- else }}
+    {}
     {{- end }}
