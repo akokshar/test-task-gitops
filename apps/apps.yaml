@@ -5,20 +5,36 @@ metadata:
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "0"
+    argocd.argoproj.io/manifest-generate-paths: '/apps/us-east-1/lab-test'
 spec:
   goTemplate: true
   goTemplateOptions: ["missingkey=error"]
   generators:
-    - git:
-        repoURL: "git@github.com:akokshar/test-task-gitops.git"
-        revision: "main"
-        directories:
-          - path: "apps/us-east-1/lab-test/*/*"
-        values:
-          repoURL: "git@github.com:akokshar/test-task-gitops.git"
-          appsRoot: "apps/us-east-1/lab-test"
-          app: "{{ index .path.segments 4 }}"
-          group: "{{ index .path.segments 3 }}"
+    - merge:
+        mergeKeys:
+          - app
+          - group
+        generators:
+          - git:
+              repoURL: "git@github.com:akokshar/test-task-gitops.git"
+              revision: "main"
+              directories:
+                - path: "apps/us-east-1/lab-test/*/*"
+              values:
+                repoURL: "git@github.com:akokshar/test-task-gitops.git"
+                appsRoot: "apps/us-east-1/lab-test"
+                app: "{{ index .path.segments 4 }}"
+                group: "{{ index .path.segments 3 }}"
+
+          - git:
+              repoURL: "git@github.com:akokshar/test-task-gitops.git"
+              revision: "main"
+              pathParamPrefix: app
+              files:
+                - path: "apps/us-east-1/lab-test/*/*/appspec.yaml"
+              values:
+                app: "{{ index .path.segments 4 }}"
+                group: "{{ index .path.segments 3 }}"
 
   template:
     metadata:
@@ -27,7 +43,7 @@ spec:
       labels:
         type: "{{ .values.group }}"
       annotations:
-        # debug: "{{ . | toJson }}"
+        debug: "{{ . | toJson }}"
     spec:
       project: "default"
 
