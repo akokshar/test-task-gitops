@@ -12,7 +12,8 @@ spec:
   generators:
     - merge:
         mergeKeys:
-          - path.path
+          - values.app
+          - values.group
         generators:
           - git:
               repoURL: "git@github.com:akokshar/test-task-gitops.git"
@@ -20,8 +21,6 @@ spec:
               directories:
                 - path: "apps/us-east-1/lab-test/*/*"
               values:
-                repoURL: "git@github.com:akokshar/test-task-gitops.git"
-                appsRoot: "apps/us-east-1/lab-test"
                 app: "{{ index .path.segments 4 }}"
                 group: "{{ index .path.segments 3 }}"
 
@@ -30,9 +29,9 @@ spec:
               revision: "main"
               files:
                 - path: "apps/us-east-1/lab-test/*/*/appspec.yaml"
-              # values:
-              #   app: "{{ index .path.segments 4 }}"
-              #   group: "{{ index .path.segments 3 }}"
+              values:
+                app: "{{ index .path.segments 4 }}"
+                group: "{{ index .path.segments 3 }}"
 
   template:
     metadata:
@@ -50,9 +49,9 @@ spec:
         namespace: "argocd"
 
       sources:
-        - repoURL: "{{ .values.repoURL }}"
+        - repoURL: "git@github.com:akokshar/test-task-gitops.git"
           targetRevision: main
-          path: "{{ .values.appsRoot }}/{{ .values.group }}/{{ .values.app }}"
+          path: "{{ .path.path }}"
 
       syncPolicy:
         automated:
