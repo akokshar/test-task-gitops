@@ -44,7 +44,9 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
-
+          env:
+            - name: PORT
+              value: "{{ .Values.service.port }}"
           {{- if .Values.externalSecret.values }}
           envFrom:
             - secretRef:
