@@ -1,10 +1,9 @@
 image:
   repository: "777394163166.dkr.ecr.us-east-1.amazonaws.com/test-task-service"
-  tag: "0.1.2"
-
+  tag: "0.1.4"
 externalSecret:
-  secretStoreName: aws-secrets-manager         # optional, default aws-secrets-manager
-  refreshInterval: 1h                          # optional, default 1h
+  secretStoreName: aws-secrets-manager # optional, default aws-secrets-manager
+  refreshInterval: 1h # optional, default 1h
   values:
     - externalSecretName: lab-test-service-rds
       srcKey: endpoint
