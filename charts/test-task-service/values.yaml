@@ -121,3 +121,12 @@ nodeSelector: {}
 tolerations: []
 
 affinity: {}
+
+externalSecret: {}
+# externalSecret:
+#   secretStoreName: aws-secrets-manager         # optional, default aws-secrets-manager
+#   refreshInterval: 1h                          # optional, default 1h
+#   values:
+#     - externalSecretName: lab-test-service-rds
+#       srcKey: endpoint
+#       dstKey: DATABASE_URL
