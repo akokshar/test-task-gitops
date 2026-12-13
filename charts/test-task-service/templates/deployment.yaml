@@ -44,6 +44,13 @@ spec:
             - name: http
               containerPort: {{ .Values.service.port }}
               protocol: TCP
+
+          {{- if .Values.externalSecret.values }}
+          envFrom:
+            - secretRef:
+                name: "{{ include "test-task-service.fullname" $ }}-external-secret"
+          {{- end }}
+
           {{- with .Values.livenessProbe }}
           livenessProbe:
             {{- toYaml . | nindent 12 }}
