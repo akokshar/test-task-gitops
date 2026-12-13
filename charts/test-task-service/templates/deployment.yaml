@@ -42,11 +42,11 @@ spec:
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           ports:
             - name: http
-              containerPort: {{ .Values.service.port }}
+              containerPort: {{ .Values.containerPort }}
               protocol: TCP
           env:
             - name: PORT
-              value: "{{ .Values.service.port }}"
+              value: "{{ .Values.containerPort }}"
           {{- if .Values.externalSecret.values }}
           envFrom:
             - secretRef:

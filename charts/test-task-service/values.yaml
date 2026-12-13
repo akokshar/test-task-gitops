@@ -56,6 +56,9 @@ service:
   # This sets the ports more information can be found here: https://kubernetes.io/docs/concepts/services-networking/service/#field-spec-ports
   port: 80
 
+# Port the app listens on inside the container (Buffalo default, see EXPOSE in the image).
+containerPort: 3000
+
 # This block is for setting up the ingress for more information can be found here: https://kubernetes.io/docs/concepts/services-networking/ingress/
 ingress:
   enabled: false
@@ -86,14 +89,23 @@ resources: {}
   #   memory: 128Mi
 
 # This is to setup the liveness and readiness probes more information can be found here: https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/
+# The app (Buffalo, GO_ENV=production) force-redirects plain HTTP to HTTPS unless
+# X-Forwarded-Proto is https; without the header the kubelet follows the
+# redirect to https on a plain-HTTP port and the probe fails.
 livenessProbe:
   httpGet:
     path: /
     port: http
+    httpHeaders:
+      - name: X-Forwarded-Proto
+        value: https
 readinessProbe:
   httpGet:
     path: /
     port: http
+    httpHeaders:
+      - name: X-Forwarded-Proto
+        value: https
 
 # This section is for setting up autoscaling more information can be found here: https://kubernetes.io/docs/concepts/workloads/autoscaling/
 autoscaling:
