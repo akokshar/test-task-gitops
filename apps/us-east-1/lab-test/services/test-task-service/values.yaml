@@ -1,6 +1,6 @@
 image:
   repository: "777394163166.dkr.ecr.us-east-1.amazonaws.com/test-task-service"
-  tag: "0.1.1"
+  tag: "0.1.2"
 
 externalSecret:
   secretStoreName: aws-secrets-manager         # optional, default aws-secrets-manager
@@ -8,13 +8,13 @@ externalSecret:
   values:
     - externalSecretName: lab-test-service-rds
       srcKey: endpoint
-      dstKey: PG_HOST
+      dstKey: DB_HOST
     - externalSecretName: lab-test-service-rds
       srcKey: database
-      dstKey: PG_DATABASE
+      dstKey: DB_NAME
     - externalSecretName: lab-test-service-rds
       srcKey: username
-      dstKey: PG_USERNAME
+      dstKey: DB_USER
     - externalSecretName: lab-test-service-rds
       srcKey: password
-      dstKey: PG_PASSWORD
+      dstKey: DB_PASSWORD
