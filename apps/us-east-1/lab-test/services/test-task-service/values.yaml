@@ -1,0 +1,3 @@
+image:
+  repository: "777394163166.dkr.ecr.us-east-1.amazonaws.com/test-task-service"
+  tag: "0.1.1"
