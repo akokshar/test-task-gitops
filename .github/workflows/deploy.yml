@@ -36,7 +36,7 @@ permissions:
 
 env:
   GITOPS_REPO: akokshar/test-task-gitops
-  APPS_ROOT: apps/us-east-1/lab-test
+  APPS_ROOT: apps/us-east-1/lab-test/services
   YQ_VERSION: "4.44.3"
 
 jobs:
