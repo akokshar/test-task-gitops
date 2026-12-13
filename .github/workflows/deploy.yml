@@ -1,0 +1,95 @@
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      service_name:
+        description: "Path under apps/us-east-1/lab-test, e.g. services/test-task-service"
+        required: true
+        type: string
+      version:
+        description: "Image tag to deploy"
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      service_name:
+        description: "Path under apps/us-east-1/lab-test, e.g. services/test-task-service"
+        required: true
+        type: string
+      version:
+        description: "Image tag to deploy"
+        required: true
+        type: string
+    secrets:
+      # Needed when called from another repository: the caller's GITHUB_TOKEN
+      # cannot push to this repo. Must have contents:write on test-task-gitops.
+      GITOPS_TOKEN:
+        required: false
+
+concurrency:
+  group: deploy-gitops
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+env:
+  GITOPS_REPO: akokshar/test-task-gitops
+  APPS_ROOT: apps/us-east-1/lab-test
+  YQ_VERSION: "4.44.3"
+
+jobs:
+  deploy:
+    name: Set ${{ inputs.service_name }} image.tag=${{ inputs.version }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          ref: main
+          token: ${{ secrets.GITOPS_TOKEN || github.token }}
+
+      - uses: srfrnk/setup-yq@v1.0.2
+        with:
+          yq-version: ${{ env.YQ_VERSION }}
+          yq-url: "https://github.com/mikefarah/yq/releases/download/v{version}/yq_{platform}_{arch}"
+
+      - name: Update image.tag
+        env:
+          SERVICE_NAME: ${{ inputs.service_name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          values_file="$APPS_ROOT/$SERVICE_NAME/values.yaml"
+          if [[ ! -f "$values_file" ]]; then
+            echo "::error::values file not found: $values_file";
+            exit 1
+          fi
+
+          yq -i '.image.tag = strenv(VERSION)' "$values_file"
+
+          echo "VALUES_FILE=$values_file" >> "$GITHUB_ENV"
+          git diff -- "$values_file"
+
+      - name: Commit and push
+        env:
+          SERVICE_NAME: ${{ inputs.service_name }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if git diff --quiet -- "$VALUES_FILE"; then
+            echo "image.tag is already $VERSION; nothing to deploy." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "$VALUES_FILE"
+          git commit -m "deploy ${SERVICE_NAME} ${VERSION}"
+
+          git pull --rebase origin main && git push origin HEAD:main
+
+          echo "Deployed \`${SERVICE_NAME}\` → \`${VERSION}\` (${VALUES_FILE})" >> "$GITHUB_STEP_SUMMARY"
