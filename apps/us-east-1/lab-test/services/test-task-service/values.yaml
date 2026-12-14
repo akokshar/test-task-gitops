@@ -33,3 +33,12 @@ ingress:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/healthcheck-path: /
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+# Run on the Karpenter "default" NodePool (test-task: eks/test/karpenter-config).
+# Its nodes are labeled node-pool=default and tainted node-pool=default:NoSchedule.
+nodeSelector:
+  node-pool: default
+tolerations:
+  - key: node-pool
+    operator: Equal
+    value: default
+    effect: NoSchedule
