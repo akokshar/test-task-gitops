@@ -20,12 +20,12 @@ externalSecret:
 
 ingress:
   enabled: true
-  ingressClassName: "alb"
+  className: "alb"
   hosts:
     - host: "test-service.hiringlab.test"
       paths:
         - path: /
-          pathType: ImplementationSpecific
+          pathType: Prefix
   annotations:
     alb.ingress.kubernetes.io/load-balancer-name: lab-test
     alb.ingress.kubernetes.io/group.name: lab-test
