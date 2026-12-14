@@ -1,6 +1,6 @@
 image:
   repository: "777394163166.dkr.ecr.us-east-1.amazonaws.com/test-task-service"
-  tag: "0.1.7"
+  tag: "0.1.8"
 externalSecret:
   secretStoreName: aws-secrets-manager # optional, default aws-secrets-manager
   refreshInterval: 1h # optional, default 1h
@@ -22,7 +22,7 @@ ingress:
   className: "alb"
   hosts:
     - host: "test-service.hiringlab.test"
-    # - host: ""
+      # - host: ""
       paths:
         - path: /
           pathType: Prefix
@@ -33,7 +33,6 @@ ingress:
     alb.ingress.kubernetes.io/scheme: internet-facing
     alb.ingress.kubernetes.io/healthcheck-path: /
     alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
-
 # Run on the Karpenter "default" NodePool.
 nodeSelector:
   node-pool: default
@@ -42,9 +41,7 @@ tolerations:
     operator: Equal
     value: default
     effect: NoSchedule
-
 replicaCount: 2
-
 topologySpread:
   key: topology.kubernetes.io/zone
   minDomains: 2
