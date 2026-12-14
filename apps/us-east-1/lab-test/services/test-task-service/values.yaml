@@ -43,6 +43,6 @@ tolerations:
     value: default
     effect: NoSchedule
 
-replicas: 2
+replicaCount: 2
 
 topologySpreadKey: topology.kubernetes.io/zone
