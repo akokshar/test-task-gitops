@@ -17,3 +17,16 @@ externalSecret:
     - externalSecretName: lab-test-service-rds
       srcKey: password
       dstKey: DB_PASSWORD
+
+ingress:
+  enabled: true
+  ingressClassName: "alb"
+  hosts:
+    - "test-service.hiringlab.test"
+  annotations:
+    alb.ingress.kubernetes.io/load-balancer-name: lab-test
+    alb.ingress.kubernetes.io/group.name: lab-test
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/healthcheck-path: /
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
