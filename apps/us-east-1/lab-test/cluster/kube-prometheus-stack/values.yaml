@@ -1,0 +1,115 @@
+cleanPrometheusOperatorObjectNames: true
+
+grafana:
+  deploymentStrategy:
+    type: Recreate
+
+  ingress:
+    enabled: true
+    ingressClassName: alb
+    hosts:
+      - grafana.hiringlab.test
+
+    annotations:
+      alb.ingress.kubernetes.io/load-balancer-name: lab-test
+      alb.ingress.kubernetes.io/group.name: lab-test
+      alb.ingress.kubernetes.io/target-type: ip
+      alb.ingress.kubernetes.io/scheme: internet-facing
+      alb.ingress.kubernetes.io/healthcheck-path: /
+      alb.ingress.kubernetes.io/listen-ports: '[{"HTTPS":443}]'
+
+  defaultDashboardsTimezone: browser
+
+  persistence:
+    enabled: true
+    storageClassName: gp2
+    lookupVolumeName: true
+    size: 1Gi
+
+  prune: true
+  sidecar:
+    dashboards:
+      enabled: true
+    datasources:
+      enabled: false
+      url: http://prometheus-operated:9090/
+      alertmanager:
+        enabled: false
+
+  testFramework:
+    enabled: false
+
+  grafana.ini:
+    analytics:
+      check_for_updates: false
+
+    auth:
+      disable_signout_menu: true
+
+    # grafana cli admin reset-admin-password 'NewStrongPassword'
+    auth.basic:
+      enabled: false
+
+    auth.anonymous:
+      enabled: true
+      org_name: Main Org.
+      org_role: Admin
+
+    # TLS terminates on the ALB; Grafana serves plain HTTP behind it.
+    # root_url keeps redirects and generated links on the public https URL.
+    server:
+      protocol: http
+      http_port: 3000
+      domain: 'grafana.hiringlab.test'
+      root_url: 'https://grafana.hiringlab.test/'
+      enforce_domain: false
+
+prometheus-node-exporter:
+  tolerations:
+    - operator: "Exists"
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 200m
+      memory: 128Mi
+
+kubeApiServer:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubelet:
+  enabled: true
+
+prometheusOperator:
+  admissionWebhooks:
+    patch:
+      ttlSecondsAfterFinished: null
+
+alertmanager:
+  enabled: false
+
+prometheus:
+  prometheusSpec:
+    retention: 7d
+    scrapeInterval: "15s"
+    # resources:
+    #   requests:
+    #     memory: 3Gi
+    #   limits:
+    #     memory: 3Gi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp2
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
