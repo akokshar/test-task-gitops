@@ -48,10 +48,10 @@ grafana:
 
     # grafana cli admin reset-admin-password 'NewStrongPassword'
     auth.basic:
-      enabled: false
+      enabled: true
 
     auth.anonymous:
-      enabled: true
+      enabled: false
       org_name: Main Org.
       org_role: Admin
 
