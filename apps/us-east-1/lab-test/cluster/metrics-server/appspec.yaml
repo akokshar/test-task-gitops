@@ -1,0 +1,4 @@
+helm:
+  repoURL: "https://kubernetes-sigs.github.io/metrics-server/"
+  chart: "metrics-server"
+  targetRevision: "3.14.0"
