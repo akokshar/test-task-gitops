@@ -134,6 +134,9 @@ tolerations: []
 
 affinity: {}
 
+# Node label to spread pods across (maxSkew 1, DoNotSchedule). Unset or empty: no constraint.
+# topologySpreadKey: topology.kubernetes.io/zone
+
 externalSecret: {}
 # externalSecret:
 #   secretStoreName: aws-secrets-manager         # optional, default aws-secrets-manager
