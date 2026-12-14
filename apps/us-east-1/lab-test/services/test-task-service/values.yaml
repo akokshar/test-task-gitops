@@ -22,7 +22,8 @@ ingress:
   enabled: true
   className: "alb"
   hosts:
-    - host: "test-service.hiringlab.test"
+    # - host: "test-service.hiringlab.test"
+    - host: ""
       paths:
         - path: /
           pathType: Prefix
