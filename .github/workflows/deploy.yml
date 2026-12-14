@@ -14,7 +14,7 @@ on:
   workflow_call:
     inputs:
       service_name:
-        description: "Path under apps/us-east-1/lab-test, e.g. services/test-task-service"
+        description: "Path under apps/us-east-1/lab-test/services, e.g. test-task-service"
         required: true
         type: string
       version:
