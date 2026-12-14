@@ -1,0 +1,90 @@
+name: "ArgoCD App Status"
+description: >-
+  Checks an ArgoCD application's sync status, optionally triggers a re-sync
+
+inputs:
+  app_name:
+    description: "ArgoCD application name"
+    required: true
+  sync:
+    description: "Trigger applicaion re-sync"
+    default: "false"
+  wait:
+    description: "Wait for the sync to complete"
+    default: "true"
+  timeout:
+    description: "Max seconds to wait for the sync operation to complete"
+    default: "300"
+  argocd_server:
+    description: "ArgoCD server address"
+    required: true
+  argocd_version:
+    description: "argocd CLI version to install"
+    default: "3.6.6"
+  argocd_auth_token:
+    description: "ArgoCD apiKey token"
+    required: true
+
+outputs:
+  sync_status:
+    description: "Application sync status (Synced, OutOfSync, Unknown)"
+    value: ${{ steps.report.outputs.sync_status }}
+  health_status:
+    description: "Application health status"
+    value: ${{ steps.report.outputs.health_status }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install ArgoCD CLI
+      uses: clowdhaus/argo-cd-action/@main
+      env:
+        GITHUB_TOKEN: ${{ github.token }}
+      with:
+        version: ${{ inputs.argocd_version }}
+        command: version
+        options: --client
+
+    - name: Trigger re-sync
+      if: >-
+        inputs.sync == 'true'
+      shell: bash
+      env:
+        ARGOCD_SERVER: ${{ inputs.argocd_server }}
+        ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
+        ARGOCD_OPTS: "--grpc-web"
+      run: |
+        PHASE="$(argocd app get "${{ inputs.app_name }}" -o json | jq -r '.status.operationState.phase // "None"')"
+        echo "Current operation phase: ${PHASE}"
+
+        # Another sync operation may be already running for an older commit.
+        if [[ "${PHASE}" == 'Running' ]]; then
+          argocd app wait "${{ inputs.app_name }}" --operation --timeout "${{ inputs.timeout }}"
+        fi
+
+        argocd app sync "${{ inputs.app_name }}" --async || true
+
+    - name: Wait for sync to complete
+      if: inputs.wait == 'true'
+      shell: bash
+      env:
+        ARGOCD_SERVER: ${{ inputs.argocd_server }}
+        ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
+        ARGOCD_OPTS: "--grpc-web"
+      run: |
+        argocd app wait "${{ inputs.app_name }}" --operation --sync --health --timeout "${{ inputs.timeout }}"
+
+    - name: Report final status
+      id: report
+      shell: bash
+      env:
+        ARGOCD_SERVER: ${{ inputs.argocd_server }}
+        ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
+        ARGOCD_OPTS: "--grpc-web"
+      run: |
+        STATUS_JSON="$(argocd app get "${{ inputs.app_name }}" -o json)"
+        SYNC_STATUS="$(echo "$STATUS_JSON" | jq -r '.status.sync.status')"
+        HEALTH_STATUS="$(echo "$STATUS_JSON" | jq -r '.status.health.status')"
+        echo "Sync status: ${SYNC_STATUS} / Health status: ${HEALTH_STATUS}"
+        echo "sync_status=${SYNC_STATUS}" >> "$GITHUB_OUTPUT"
+        echo "health_status=${HEALTH_STATUS}" >> "$GITHUB_OUTPUT"

@@ -1,0 +1,49 @@
+name: "Agrocd Application status"
+
+on:
+  workflow_dispatch:
+    inputs:
+      app-name:
+        description: "ArgoCD application name"
+        required: true
+        type: string
+      sync:
+        description: "Trigger application re-sync"
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      wait:
+        description: "Wait for the sync operation to finish"
+        default: "true"
+        type: choice
+        options:
+          - "false"
+          - "true"
+      timeout:
+        description: "Max seconds to wait for the sync to finish"
+        default: "300"
+
+
+run-name: "[${{ inputs.app-name }}] status"
+
+env:
+  ARGOCD_SERVER: "lab-test-1644733472.us-east-1.elb.amazonaws.com"
+
+jobs:
+  app-status:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v5
+
+      - name: App status
+        uses: ./.github/actions/app-status
+        with:
+          argocd_server: ${{ env.ARGOCD_SERVER }}
+          app_name: ${{ inputs.app-name }}
+          sync: ${{ inputs.sync }}
+          wait: ${{ inputs.wait }}
+          timeout: ${{ inputs.timeout }}
+          argocd_auth_token: ${{ secrets.ARGOCD_CI_TOKEN }}
