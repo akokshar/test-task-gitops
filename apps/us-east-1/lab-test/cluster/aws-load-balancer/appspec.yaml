@@ -1,4 +1,4 @@
 helm:
   repoURL: "https://aws.github.io/eks-charts"
   chart: "aws-load-balancer-controller"
-  targetRevision: "2.12.0"
+  targetRevision: "1.12.0"
