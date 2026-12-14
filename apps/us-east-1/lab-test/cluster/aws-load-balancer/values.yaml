@@ -1,0 +1,5 @@
+replicaCount: 1
+clusterName: "lab-test"
+serviceAccount:
+  annotations:
+    eks.amazonaws.com/role-arn: "arn:aws:iam::777394163166:role/lab-test_aws-load-balancer"
