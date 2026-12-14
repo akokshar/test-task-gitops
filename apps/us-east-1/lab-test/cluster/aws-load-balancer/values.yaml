@@ -1,5 +1,9 @@
 replicaCount: 1
 clusterName: "lab-test"
+# Nodes use IMDSv2 with hop limit 1, so pods can't reach instance metadata;
+# set VPC and region explicitly instead of letting the controller discover them.
+region: "us-east-1"
+vpcId: "vpc-0cbdb1f53bc4e489a"
 serviceAccount:
   name: aws-load-balancer-controller
   annotations:
