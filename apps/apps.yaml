@@ -61,6 +61,7 @@ spec:
           - Validate=true
           - ApplyOutOfSyncOnly=true
           - PruneLast=true
+          - ServerSideApply=true
 
   templatePatch: |
     {{- if hasKey . "helm" }}
