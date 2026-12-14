@@ -45,4 +45,6 @@ tolerations:
 
 replicaCount: 2
 
-topologySpreadKey: topology.kubernetes.io/zone
+topologySpread:
+  key: topology.kubernetes.io/zone
+  minDomains: 2

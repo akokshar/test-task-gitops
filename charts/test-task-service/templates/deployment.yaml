@@ -85,12 +85,17 @@ spec:
       tolerations:
         {{- toYaml . | nindent 8 }}
       {{- end }}
-      {{- with .Values.topologySpreadKey }}
+      {{- with .Values.topologySpread }}
+      {{- if .key }}
       topologySpreadConstraints:
         - maxSkew: 1
-          topologyKey: {{ . }}
+          topologyKey: {{ .key }}
           whenUnsatisfiable: DoNotSchedule
+          {{- with .minDomains }}
+          minDomains: {{ . }}
+          {{- end }}
           labelSelector:
             matchLabels:
               {{- include "test-task-service.selectorLabels" $ | nindent 14 }}
+      {{- end }}
       {{- end }}

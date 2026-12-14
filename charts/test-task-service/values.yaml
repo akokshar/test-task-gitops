@@ -134,8 +134,13 @@ tolerations: []
 
 affinity: {}
 
-# Node label to spread pods across (maxSkew 1, DoNotSchedule). Unset or empty: no constraint.
-# topologySpreadKey: topology.kubernetes.io/zone
+# Spread pods across a node label (maxSkew 1, DoNotSchedule). Unset, or key empty: no constraint.
+# topologySpread:
+#   key: topology.kubernetes.io/zone
+#   # Optional. Minimum number of domains to spread over. Needed when the nodes that exist cover
+#   # fewer domains than wanted (e.g. Karpenter has a node in one zone only): without it the
+#   # scheduler sees a single domain, so the skew is always 0 and no new node is ever requested.
+#   minDomains: 2
 
 externalSecret: {}
 # externalSecret:
