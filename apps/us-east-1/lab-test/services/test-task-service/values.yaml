@@ -22,7 +22,10 @@ ingress:
   enabled: true
   ingressClassName: "alb"
   hosts:
-    - "test-service.hiringlab.test"
+    - host: "test-service.hiringlab.test"
+      paths:
+        - path: /
+          pathType: ImplementationSpecific
   annotations:
     alb.ingress.kubernetes.io/load-balancer-name: lab-test
     alb.ingress.kubernetes.io/group.name: lab-test
