@@ -24,11 +24,34 @@ on:
       timeout:
         description: "Max seconds to wait for the sync to finish"
         default: "300"
-
+  workflow_call:
+    inputs:
+      app-name:
+        description: "ArgoCD application name"
+        required: true
+        type: string
+      sync:
+        description: "Trigger application re-sync"
+        default: "false"
+        type: string
+      wait:
+        description: "Wait for the sync operation to finish"
+        default: "true"
+        type: string
+      timeout:
+        description: "Max seconds to wait for the sync to finish"
+        default: "300"
+        type: string
+    secrets:
+      # A called workflow only sees secrets its caller passes in, so callers
+      # from other repositories need their own copy of this token.
+      ARGOCD_CI_TOKEN:
+        required: true
 
 run-name: "[${{ inputs.app-name }}] status"
 
 env:
+  GITOPS_REPO: akokshar/test-task-gitops
   ARGOCD_SERVER: "argocd.hiringlab.test"
   ARGOCD_SERVER_ALIAS: "lab-test-1644733472.us-east-1.elb.amazonaws.com"
 
@@ -36,8 +59,14 @@ jobs:
   app-status:
     runs-on: ubuntu-latest
     steps:
+      # Check out this repo explicitly: when called from another repository,
+      # a plain checkout would fetch the caller's repo and miss the local action.
       - name: Checkout repo
         uses: actions/checkout@v5
+        with:
+          repository: ${{ env.GITOPS_REPO }}
+          # Manual runs keep their branch; calls from other repos use the default branch.
+          ref: ${{ github.repository == env.GITOPS_REPO && github.ref || '' }}
 
       - name: App status
         uses: ./.github/actions/app-status
