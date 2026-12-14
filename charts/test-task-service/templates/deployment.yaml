@@ -97,5 +97,7 @@ spec:
           labelSelector:
             matchLabels:
               {{- include "test-task-service.selectorLabels" $ | nindent 14 }}
+          matchLabelKeys:
+            - pod-template-hash
       {{- end }}
       {{- end }}
