@@ -26,7 +26,7 @@ ingress:
     - host: ""
       paths:
         - path: /
-          pathType: Prefix
+          pathType: ImplementationSpecific
   annotations:
     alb.ingress.kubernetes.io/load-balancer-name: lab-test
     alb.ingress.kubernetes.io/group.name: lab-test
