@@ -1,6 +1,6 @@
 image:
   repository: "777394163166.dkr.ecr.us-east-1.amazonaws.com/test-task-service"
-  tag: "0.1.4"
+  tag: "0.1.6"
 externalSecret:
   secretStoreName: aws-secrets-manager # optional, default aws-secrets-manager
   refreshInterval: 1h # optional, default 1h
@@ -17,7 +17,6 @@ externalSecret:
     - externalSecretName: lab-test-service-rds
       srcKey: password
       dstKey: DB_PASSWORD
-
 ingress:
   enabled: true
   className: "alb"
