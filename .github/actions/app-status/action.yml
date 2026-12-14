@@ -18,12 +18,20 @@ inputs:
   argocd_server:
     description: "ArgoCD server address"
     required: true
+  argocd_server_alias:
+    description: >-
+      Optional hostname or IP that actually reaches the ArgoCD server (e.g. a load balancer DNS name).
+      When set, argocd_server's hostname is pinned to the alias's IP via /etc/hosts.
+    default: ""
   argocd_version:
     description: "argocd CLI version to install"
     default: "3.6.6"
   argocd_auth_token:
     description: "ArgoCD apiKey token"
     required: true
+  argocd_insecure:
+    description: "Skip ArgoCD server TLS certificate verification (accept self-signed certs)"
+    default: "true"
 
 outputs:
   sync_status:
@@ -45,6 +53,31 @@ runs:
         command: version
         options: --client
 
+    - name: Map ArgoCD server to alias
+      if: inputs.argocd_server_alias != ''
+      shell: bash
+      env:
+        ARGOCD_SERVER: ${{ inputs.argocd_server }}
+        ALIAS: ${{ inputs.argocd_server_alias }}
+      run: |
+        set -euo pipefail
+
+        # argocd_server may carry a scheme and/or port; /etc/hosts needs the bare hostname.
+        HOST="${ARGOCD_SERVER#*://}"
+        HOST="${HOST%%/*}"
+        HOST="${HOST%%:*}"
+
+        # Resolve the alias (an IP resolves to itself); take the first IPv4 address.
+        IP="$(getent ahostsv4 "${ALIAS}" | awk 'NR==1 { print $1 }')"
+        if [[ -z "${IP}" ]]; then
+          echo "::error::could not resolve argocd_server_alias '${ALIAS}'"
+          exit 1
+        fi
+
+        echo "${IP} ${HOST}" | sudo tee -a /etc/hosts >/dev/null
+        echo "Mapped ${HOST} -> ${IP} (via ${ALIAS})"
+        getent hosts "${HOST}"
+
     - name: Trigger re-sync
       if: >-
         inputs.sync == 'true'
@@ -52,7 +85,7 @@ runs:
       env:
         ARGOCD_SERVER: ${{ inputs.argocd_server }}
         ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
-        ARGOCD_OPTS: "--grpc-web"
+        ARGOCD_OPTS: "--grpc-web${{ inputs.argocd_insecure == 'true' && ' --insecure' || '' }}"
       run: |
         PHASE="$(argocd app get "${{ inputs.app_name }}" -o json | jq -r '.status.operationState.phase // "None"')"
         echo "Current operation phase: ${PHASE}"
@@ -70,7 +103,7 @@ runs:
       env:
         ARGOCD_SERVER: ${{ inputs.argocd_server }}
         ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
-        ARGOCD_OPTS: "--grpc-web"
+        ARGOCD_OPTS: "--grpc-web${{ inputs.argocd_insecure == 'true' && ' --insecure' || '' }}"
       run: |
         argocd app wait "${{ inputs.app_name }}" --operation --sync --health --timeout "${{ inputs.timeout }}"
 
@@ -80,7 +113,7 @@ runs:
       env:
         ARGOCD_SERVER: ${{ inputs.argocd_server }}
         ARGOCD_AUTH_TOKEN: ${{ inputs.argocd_auth_token }}
-        ARGOCD_OPTS: "--grpc-web"
+        ARGOCD_OPTS: "--grpc-web${{ inputs.argocd_insecure == 'true' && ' --insecure' || '' }}"
       run: |
         STATUS_JSON="$(argocd app get "${{ inputs.app_name }}" -o json)"
         SYNC_STATUS="$(echo "$STATUS_JSON" | jq -r '.status.sync.status')"

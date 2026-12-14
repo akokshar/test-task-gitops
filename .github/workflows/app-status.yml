@@ -29,7 +29,8 @@ on:
 run-name: "[${{ inputs.app-name }}] status"
 
 env:
-  ARGOCD_SERVER: "lab-test-1644733472.us-east-1.elb.amazonaws.com"
+  ARGOCD_SERVER: "argocd.hiringlab.test"
+  ARGOCD_SERVER_ALIAS: "lab-test-1644733472.us-east-1.elb.amazonaws.com"
 
 jobs:
   app-status:
@@ -42,6 +43,8 @@ jobs:
         uses: ./.github/actions/app-status
         with:
           argocd_server: ${{ env.ARGOCD_SERVER }}
+          argocd_server_alias: ${{ env.ARGOCD_SERVER_ALIAS }}
+          argocd_insecure: true
           app_name: ${{ inputs.app-name }}
           sync: ${{ inputs.sync }}
           wait: ${{ inputs.wait }}
