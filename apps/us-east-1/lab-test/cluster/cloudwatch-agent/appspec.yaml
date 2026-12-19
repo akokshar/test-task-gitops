@@ -1,0 +1,4 @@
+helm:
+  repoURL: "https://aws-observability.github.io/helm-charts"
+  chart: "amazon-cloudwatch-observability"
+  targetRevision: "8.0.1"
