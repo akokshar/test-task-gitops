@@ -1,0 +1,10 @@
+clusterName: lab-test
+region: us-east-1
+
+manager:
+  serviceAccount:
+    annotations:
+      eks.amazonaws.com/role-arn: "arn:aws:iam::777394163166:role/lab-test_cloudwatch-agent"
+
+containerLogs:
+  enabled: true
